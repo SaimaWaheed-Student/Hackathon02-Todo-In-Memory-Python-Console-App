@@ -1,0 +1,548 @@
+# Spec-Kit Plus Planning Guidelines
+## File: sp.plan
+## Project: Evolution of Todo
+## Phase: I – In-Memory Python Console App
+
+### 1. Purpose
+
+This document defines the strict rules for generating implementation plans from specifications. A high-quality plan ensures that Claude Code can execute tasks efficiently, reduces iterations, and provides full traceability for judging.
+
+### 2. Core Principles
+
+- **Every plan MUST be generated directly from one or more written specifications** — No assumptions or feature additions
+- **Plans MUST be sequential, logical, and modular** — Clear ordering and task isolation
+- **Plans MUST break work into small, atomic tasks** — Each task completable in one session
+- **No plan may assume or add features not explicitly in the referenced spec** — Spec is authoritative
+- **Plans MUST prioritize correctness, readability, and clean architecture** — Maintainability over cleverness
+
+### 3. Mandatory Plan Generation Process
+
+When asked to generate a plan (`/sp.plan`):
+
+1. **Read the referenced specification completely** — Study `/specs/features/[filename].md` end-to-end
+2. **Identify major components** — Data model, core logic, user interface, error handling
+3. **Define a clear, numbered sequence of tasks** — 6–10 tasks recommended for Phase I features
+4. **Ensure tasks follow dependency order**:
+   - Data models first (Task entity, storage)
+   - Core CRUD logic next (add, read, update, delete)
+   - User interface and menu system last
+   - Testing and validation throughout
+5. **Reference sp.task guidelines** — Each task MUST follow task template
+
+### 4. Required Plan Template
+
+Every implementation plan MUST follow this exact structure:
+
+#### Header Section
+```markdown
+# Implementation Plan: [Feature Name]
+
+**Spec Reference**: `/specs/features/[filename].md`
+**Phase**: Phase I – In-Memory Python Console App
+**Created**: [YYYY-MM-DD]
+**Status**: Ready for Implementation
+```
+
+#### Overview Section
+```markdown
+## Overview
+
+[One paragraph summarizing the feature and what the plan achieves]
+
+Example: "This plan implements the core Add Task functionality, breaking work into 6 sequential tasks covering data model definition, business logic, CLI integration, and comprehensive validation."
+```
+
+#### Task Sequence Section
+```markdown
+## Task Sequence
+
+### Task 1: [Clear, Specific Title]
+
+**Objective**: [1-2 sentence description of what this task accomplishes]
+
+**Scope**: [Files to create/modify]
+- `src/todo_console/models.py` (create)
+- `src/todo_console/__init__.py` (modify)
+
+**Requirements** (from spec):
+- MUST: [Specific requirement from spec]
+- MUST: [Specific requirement from spec]
+- SHOULD: [Optional requirement from spec]
+
+**Success Criteria**:
+- [ ] [Testable outcome 1]
+- [ ] [Testable outcome 2]
+- [ ] [Testable outcome 3]
+
+**Dependencies**: [List any prior tasks this depends on]
+
+**Notes**: [Any clarifications or technical considerations]
+
+---
+
+### Task 2: [Clear, Specific Title]
+
+[Follow same structure...]
+```
+
+#### Summary Section
+```markdown
+## Summary
+
+**Total Tasks**: [number]
+**Recommended Sequence**: Sequential (tasks build on each other)
+**Estimated Complexity**: [Low / Medium / High]
+
+### Task Dependencies
+
+[Simple diagram or text showing relationships]
+
+Example:
+```
+Task 1 (Models)
+  ↓
+Task 2 (Storage)
+  ↓
+Task 3 (Add Logic) → Task 4 (List UI)
+  ↓
+Task 5 (CLI Integration)
+```
+
+### Risks & Mitigations
+
+- **Risk**: Input validation complexity
+  - **Mitigation**: Define validation rules clearly in Task 3; test exhaustively
+- **Risk**: In-memory storage limitations
+  - **Mitigation**: Design simple, efficient data structures; document in-memory constraints
+
+### Final Deliverable
+
+[Description of the working feature after all tasks complete]
+
+Example: "A console application that accepts user commands to add, list, update, and delete tasks. Each task has a unique ID, title, optional description, and completion status. All data is stored in memory and cleared when the application exits."
+```
+
+### 5. Phase I Standard Plan Structure
+
+For Phase I features (following the 5-feature scope), plans SHOULD follow this logical order:
+
+#### For "Add Task" Feature:
+1. Project setup and `Task` model definition
+2. In-memory task storage (simple list/dict structure)
+3. `add_task()` function with validation
+4. CLI input prompts for title and description
+5. Integrate into main menu
+6. Test with multiple examples
+7. Error handling and user feedback
+
+#### For "List Tasks" Feature:
+1. Display formatting logic (`[ ]` vs `[✓]` status)
+2. `list_tasks()` function
+3. CLI display integration
+4. Pagination or scrolling (if needed for Phase I)
+5. User-friendly output
+
+#### For "Update Task" Feature:
+1. `update_task()` function (modify title/description)
+2. Task lookup by ID
+3. CLI prompts for updates
+4. Validation of new values
+5. Confirmation and feedback
+
+#### For "Delete Task" Feature:
+1. `delete_task()` function
+2. Task removal from storage
+3. Confirmation prompt
+4. Success/failure feedback
+
+#### For "Mark Complete" Feature:
+1. Toggle complete status logic
+2. Status update function
+3. CLI integration
+4. Refresh display
+
+#### For "Main Menu & Console Loop" Feature:
+1. Menu display and user prompts
+2. Command dispatch logic
+3. Input validation
+4. Application exit handling
+5. Error recovery and help
+
+### 6. Plan Quality Rules
+
+- **Each task MUST be implementable in one Claude Code session** (30 min - 1 hour of focused work)
+- **Tasks MUST have clear success criteria** — Not vague; testable and verifiable
+- **Plan MUST reference the exact spec file** — Traceability required
+- **No task may combine unrelated responsibilities** — Single responsibility principle
+- **Plan MUST respect technology constraints**:
+  - Standard library only (no `requests`, `click`, `typer`, etc.)
+  - In-memory storage (no files or databases)
+  - Python 3.13+ compatible code
+  - Clean separation of concerns (models, logic, CLI)
+- **Tasks MUST be ordered by dependency** — No forward references
+
+### 7. Plan Structure Rules
+
+#### File & Component Organization
+```markdown
+## Project Structure
+
+The implementation MUST create this structure:
+
+src/
+├── todo_console/
+│   ├── __init__.py          # Package initialization
+│   ├── models.py            # Task model and storage
+│   ├── logic.py             # CRUD operations
+│   ├── cli.py               # Console user interface
+│   └── main.py              # Application entry point
+└── main.py                  # CLI entry point
+
+tests/
+├── test_models.py           # Model tests
+├── test_logic.py            # Logic tests
+└── test_integration.py      # Integration tests (optional for Phase I)
+```
+
+#### Task Naming Convention
+- **Task N: [Verb] [Object]** — Clear action focus
+- Examples:
+  - "Task 1: Define Task model and storage"
+  - "Task 2: Implement add_task function"
+  - "Task 3: Build main menu loop"
+  - "Task 4: Add comprehensive validation"
+
+### 8. Plan Template Example
+
+```markdown
+# Implementation Plan: Add Task
+
+**Spec Reference**: `/specs/features/add-task.md`
+**Phase**: Phase I – In-Memory Python Console App
+**Created**: 2025-12-28
+**Status**: Ready for Implementation
+
+## Overview
+
+This plan breaks down the Add Task feature into 7 sequential tasks covering data model definition, business logic implementation, CLI integration, validation, and error handling. After completion, users can create new tasks with title (required) and description (optional) through an interactive console menu.
+
+## Task Sequence
+
+### Task 1: Define Task Model and Storage
+
+**Objective**: Create a Task data class and initialize the in-memory task storage system.
+
+**Scope**:
+- `src/todo_console/models.py` (create)
+- `src/todo_console/__init__.py` (modify to export Task)
+
+**Requirements** (from spec):
+- MUST: Task must have title, description, status, and unique ID
+- MUST: Support in-memory storage as a list or dictionary
+- SHOULD: Use type hints for all attributes
+- SHOULD: Include docstring for Task class
+
+**Success Criteria**:
+- [ ] Task class defined with attributes: id, title, description, status
+- [ ] Task instances can be created and serialized
+- [ ] Global storage initialized (empty list or dict)
+- [ ] Type hints present on all attributes
+- [ ] Can create Task("Buy groceries") and Task("Report", "Project X budget")
+
+**Dependencies**: None (foundational task)
+
+**Notes**: Status should be Boolean (True=complete, False=incomplete) or string (for [ ] vs [✓] display).
+
+---
+
+### Task 2: Implement add_task Function
+
+**Objective**: Create the core function to add tasks with validation.
+
+**Scope**:
+- `src/todo_console/logic.py` (create)
+
+**Requirements** (from spec):
+- MUST: Accept title and optional description
+- MUST: Validate title (not empty, ≤200 characters)
+- MUST: Assign unique ID (auto-incrementing)
+- MUST: Return created Task with ID
+
+**Success Criteria**:
+- [ ] add_task("Buy milk") returns Task with ID=1
+- [ ] add_task("Report", "deadline tomorrow") works with description
+- [ ] add_task("") raises ValueError with message "Title cannot be empty"
+- [ ] add_task("x" * 201) raises ValueError with message about length limit
+- [ ] Subsequent calls increment ID correctly
+
+**Dependencies**: Task 1 (requires models.py)
+
+**Notes**: Use counter or list length to generate IDs.
+
+---
+
+### Task 3: Build CLI Input Prompts
+
+**Objective**: Create user-friendly prompts for adding tasks via console.
+
+**Scope**:
+- `src/todo_console/cli.py` (create)
+- Import from logic.py
+
+**Requirements** (from spec):
+- MUST: Display "Enter task title:" prompt
+- SHOULD: Display "Enter description (optional, press Enter to skip):" prompt
+- SHOULD: Show success message with assigned ID
+- MUST: Handle user input clearly
+
+**Success Criteria**:
+- [ ] User can type title and description
+- [ ] Pressing Enter on description skips it gracefully
+- [ ] System shows "Task added (ID: 1)" message
+- [ ] Output is clear and user-friendly
+
+**Dependencies**: Task 2 (requires add_task function)
+
+**Notes**: Use input() for prompts. No external CLI libraries.
+
+---
+
+### Task 4: Integrate into Main Menu
+
+**Objective**: Wire add task functionality into the main console menu loop.
+
+**Scope**:
+- `src/todo_console/main.py` (create or modify)
+
+**Requirements** (from spec):
+- MUST: Display menu with "Add Task" option
+- MUST: Call add_task flow when selected
+- MUST: Return to menu after adding task
+
+**Success Criteria**:
+- [ ] Main menu displays "1. Add Task" option
+- [ ] Selecting 1 runs add task flow
+- [ ] After adding, returns to main menu
+- [ ] Can add multiple tasks sequentially
+
+**Dependencies**: Task 3 (requires CLI prompts)
+
+**Notes**: Implement simple while True loop with input() to select menu option.
+
+---
+
+### Task 5: Add Comprehensive Input Validation
+
+**Objective**: Ensure robust error handling for all user inputs.
+
+**Scope**:
+- `src/todo_console/logic.py` (enhance)
+- `src/todo_console/cli.py` (enhance)
+
+**Requirements** (from spec):
+- MUST: Reject empty titles
+- MUST: Reject titles > 200 characters
+- MUST: Reject descriptions > 1000 characters
+- MUST: Show clear error messages
+- MUST: Allow user to retry
+
+**Success Criteria**:
+- [ ] Empty title shows "Error: Title cannot be empty"
+- [ ] Long title (>200 chars) shows "Error: Title too long (max 200 characters)"
+- [ ] Long description shows appropriate error
+- [ ] User can retry after error
+- [ ] Special characters and whitespace are preserved
+
+**Dependencies**: Task 4 (builds on existing implementation)
+
+**Notes**: Implement validation in logic.py, error display in cli.py.
+
+---
+
+### Task 6: Test with Multiple Examples
+
+**Objective**: Verify add task functionality works correctly end-to-end.
+
+**Scope**:
+- `tests/test_add_task.py` (create)
+- Run manual tests via console
+
+**Requirements** (from spec):
+- MUST: Test title only
+- MUST: Test title + description
+- MUST: Test empty title (error)
+- MUST: Test very long inputs
+- SHOULD: Test with special characters
+
+**Success Criteria**:
+- [ ] Can add "Buy groceries" (simple)
+- [ ] Can add "Team meeting" + "Friday 2pm, conference room B" (with description)
+- [ ] Empty title rejected with clear message
+- [ ] 201-character title rejected
+- [ ] Tasks display correctly in list (tested in Task 7)
+
+**Dependencies**: Task 5 (requires complete validation)
+
+**Notes**: Manual testing via console is acceptable for Phase I.
+
+---
+
+### Task 7: Polish UI and Documentation
+
+**Objective**: Ensure user-friendly output and clear code documentation.
+
+**Scope**:
+- `src/todo_console/cli.py` (enhance)
+- `src/todo_console/logic.py` (add docstrings)
+- `README.md` (document how to add tasks)
+
+**Requirements** (from spec):
+- SHOULD: Clear prompts and messages
+- SHOULD: Docstrings for all functions
+- SHOULD: Type hints on all functions
+
+**Success Criteria**:
+- [ ] All functions have docstrings
+- [ ] All functions have type hints
+- [ ] User prompts are clear and helpful
+- [ ] Success messages are informative
+- [ ] README includes example of adding a task
+
+**Dependencies**: Task 6 (after validation and testing complete)
+
+**Notes**: Polish pass; optional for Phase I MVP but recommended.
+
+---
+
+## Summary
+
+**Total Tasks**: 7
+**Recommended Sequence**: Sequential (each task builds on the previous)
+**Estimated Complexity**: Low to Medium
+
+### Task Dependencies
+
+```
+Task 1 (Models & Storage)
+  ↓
+Task 2 (add_task logic)
+  ↓
+Task 3 (CLI prompts)
+  ↓
+Task 4 (Main menu integration)
+  ↓
+Task 5 (Validation & error handling)
+  ↓
+Task 6 (Testing & examples)
+  ↓
+Task 7 (Polish & docs)
+```
+
+### Risks & Mitigations
+
+- **Risk**: Input validation complexity
+  - **Mitigation**: Define validation rules clearly in Task 2; implement exhaustive testing in Task 6
+
+- **Risk**: Task ID management
+  - **Mitigation**: Use simple counter incremented on each add; store in module-level variable or global dict
+
+- **Risk**: Menu loop infinite loops or crashes
+  - **Mitigation**: Implement exception handling in main.py; catch ValueError and display error, then return to menu
+
+- **Risk**: In-memory storage lost on exit
+  - **Mitigation**: Document this limitation clearly; ensure user understands data is temporary
+
+### Final Deliverable
+
+A fully functional Add Task feature where users can:
+1. Select "Add Task" from main menu
+2. Enter task title (validated as non-empty, ≤200 characters)
+3. Optionally enter description (≤1000 characters)
+4. Receive confirmation with assigned task ID
+5. Return to main menu to add more tasks or perform other actions
+
+All data is stored in memory; no persistence between application runs. Code includes type hints, docstrings, comprehensive error handling, and user-friendly messages.
+```
+
+### 9. Prompt Rules for Generating Plans
+
+When instructing Claude Code to create a plan:
+
+```markdown
+## Standard Plan Request Prompt
+
+"Generate a detailed implementation plan for [Feature Name] following sp.plan guidelines:
+
+1. Reference spec: @/specs/features/[filename].md
+2. Break into 6–10 small, sequential tasks
+3. Each task MUST have:
+   - Clear objective
+   - Files to create/modify
+   - Requirements from the spec
+   - Success criteria (testable)
+   - Dependencies
+4. Tasks MUST be implementable in one session (~1 hour)
+5. Respect Phase I constraints (stdlib only, in-memory storage, no persistence)
+6. Follow the mandatory plan template exactly
+
+Output the complete plan following sp.plan structure."
+```
+
+### 10. Iteration on Plans
+
+- **If a plan leads to failed implementation**:
+  - Review the plan first; identify why it failed
+  - Revise the plan (add clarity, split tasks, reorder) OR refine the spec (if spec was ambiguous)
+  - Never skip planning step — planning prevents wasted implementation time
+
+- **If implementation reveals spec ambiguity**:
+  - Stop implementation
+  - Update spec using `/sp.clarify` or directly
+  - Regenerate plan from updated spec
+  - Resume implementation
+
+- **Plans are living documents**:
+  - Update as you learn from implementation
+  - Document changes in Git commit messages
+  - Use version control to track plan evolution
+
+### 11. Quality Checklist for Plans
+
+Before submitting a plan for implementation, verify:
+
+- [ ] Plan references exact spec file with path `/specs/features/[filename].md`
+- [ ] Plan includes 6–10 tasks (or justified range)
+- [ ] Each task has: objective, scope, requirements, success criteria, dependencies
+- [ ] Tasks are ordered by dependency (no forward references)
+- [ ] Each task is completable in one session (not oversized)
+- [ ] Success criteria are testable and specific (not vague)
+- [ ] Tasks respect Phase I constraints (stdlib, in-memory, no persistence)
+- [ ] File paths are correct (`src/todo_console/`, `tests/`)
+- [ ] Plan includes project structure diagram
+- [ ] Risk and mitigation section completed
+- [ ] Final deliverable description is clear
+- [ ] No features added beyond spec scope
+- [ ] Plan template structure is followed exactly
+
+### 12. Commitment
+
+We commit to generating detailed, high-quality implementation plans for every feature in Phase I. This ensures:
+
+- **Process transparency** — All plans documented and traceable
+- **High-quality output** — Clear task sequences reduce errors and iteration
+- **Strong evaluation** — Plans demonstrate architectural thinking and systematic approach
+- **Reduced scope creep** — Plans locked to specs; features not added without spec updates
+
+**Signed**: Phase I Development Team
+**Date**: 2025-12-28
+**Status**: Active Governance
+
+---
+
+## Revision History
+
+**Version 1.0** — 2025-12-28
+- Initial Spec-Kit Plus planning guidelines for Phase I
+
+**Last Updated**: 2025-12-28
+**Maintainer**: Phase I Development Team

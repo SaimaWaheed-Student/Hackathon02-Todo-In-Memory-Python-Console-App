@@ -1,0 +1,594 @@
+# Spec-Kit Plus Task Guidelines
+## File: sp.task
+## Project: Evolution of Todo
+## Phase: I – In-Memory Python Console App
+
+### 1. Purpose
+
+This document defines the mandatory process for breaking down specifications into small, implementable tasks and executing them using Claude Code. Strict adherence ensures minimal iterations, full traceability, and high-quality AI-generated code.
+
+### 2. Core Principles
+
+- **Every task MUST be derived directly from a written specification** — No assumptions or feature additions beyond the spec
+- **Tasks MUST be small, atomic, and completable in one Claude Code interaction** — Typically 30–60 minutes of focused work
+- **Tasks MUST reference the exact spec file using `@specs/...` syntax** — Full traceability required
+- **No task may introduce features not defined in specs** — Spec is authoritative; all code is spec-driven
+- **All tasks MUST follow the Agentic Dev Stack order**: Spec → Plan → Tasks → Implement → Test → Iterate
+- **Tasks are the bridge between planning and implementation** — Plans describe what; tasks describe exactly how and why
+
+### 3. Task Breakdown Process
+
+When generating tasks from a plan (`/sp.task` or during manual breakdown):
+
+1. **Read the specification completely** — Study `/specs/features/[filename].md` end-to-end
+2. **Read the implementation plan completely** — Understand the overall task sequence and dependencies
+3. **Identify logical, sequential modules** — Data model → Business logic → User interface → Integration → Testing
+4. **Break each plan task into smaller, atomic units** — If plan task requires 2+ hours, break it down
+5. **Establish clear dependencies** — Task A → Task B → Task C based on data flow and imports
+6. **Define acceptance criteria for each task** — Testable, specific, derived from spec
+
+#### Example Breakdown
+
+**Plan Task**: "Implement add_task function with validation"
+
+**Broken into**:
+- **Task 1**: Define input validation rules (what makes title/description valid)
+- **Task 2**: Implement add_task() function with validation logic
+- **Task 3**: Test add_task with valid and invalid inputs
+- **Task 4**: Integrate into CLI (call add_task from menu)
+
+### 4. Mandatory Task Template
+
+Every task description MUST include these sections (in this order):
+
+```markdown
+## Task [N]: [Clear, Specific Title]
+
+**Objective**: [1–2 sentences describing what this task accomplishes]
+
+**Spec Reference**: @specs/features/[filename].md (section: [section name if applicable])
+
+**Files to Create/Modify**:
+- `src/todo_console/models.py` (create)
+- `src/todo_console/logic.py` (create)
+- `src/todo_console/main.py` (modify)
+
+**Requirements** (from spec):
+- MUST: [Specific requirement directly from spec]
+- MUST: [Another requirement]
+- SHOULD: [Optional requirement]
+
+**Success Criteria** (testable, specific):
+- [ ] [Specific, testable outcome 1]
+- [ ] [Specific, testable outcome 2]
+- [ ] [Specific, testable outcome 3]
+
+**Dependencies**:
+- Requires: [List any prior tasks this depends on]
+- Enables: [List tasks this unblocks]
+
+**Input/Output Examples** (from spec):
+- Input: `add_task("Buy milk")` → Output: Task ID 1, status [ ], title "Buy milk"
+- Input: `add_task("")` → Output: ValueError "Title cannot be empty"
+
+**Notes** (clarifications or technical guidance):
+- [Any specific guidance or gotchas]
+
+**Estimated Effort**: [15 min / 30 min / 45 min / 60 min]
+```
+
+### 5. Phase I Recommended Task Sequence
+
+For Phase I console app with 5 features (Add, List, Update, Delete, Mark Complete), tasks MUST follow this logical order:
+
+#### Phase 1: Foundation & Data Model (Tasks 1–2)
+
+**Task 1: Project Structure Setup**
+- Create `/src/todo_console/` package
+- Create `__init__.py`, `models.py`, `logic.py`, `cli.py`, `main.py`
+- Create `/tests/` folder
+- Create `pyproject.toml` with Python 3.13+ configuration
+- Create `README.md` with setup instructions
+
+**Task 2: Define Task Model and Global Storage**
+- Create Task class with attributes: id, title, description, status
+- Implement auto-incrementing ID counter
+- Create global tasks storage (list or dict)
+- Add type hints and docstrings
+- Test Task instantiation
+
+#### Phase 2: Core CRUD Operations (Tasks 3–7)
+
+**Task 3: Implement add_task() Function**
+- Create function signature: `def add_task(title: str, description: str = "") -> Task`
+- Validate title (non-empty, ≤200 characters)
+- Validate description (if provided, ≤1000 characters)
+- Assign unique ID
+- Create Task instance and store in global list
+- Return created Task
+
+**Task 4: Implement list_tasks() Function**
+- Create function: `def list_tasks() -> List[Task]`
+- Return all tasks in storage
+- Add formatting helper: `format_status(task) -> str` (returns "[ ]" or "[✓]")
+
+**Task 5: Implement update_task() Function**
+- Create function: `def update_task(task_id: int, title: str = None, description: str = None) -> Task`
+- Find task by ID (error if not found)
+- Update title and/or description (validate each)
+- Return updated Task
+
+**Task 6: Implement delete_task() Function**
+- Create function: `def delete_task(task_id: int) -> bool`
+- Find task by ID (error if not found)
+- Remove from storage
+- Return True if successful
+
+**Task 7: Implement mark_complete() Function**
+- Create function: `def mark_complete(task_id: int) -> Task`
+- Find task by ID
+- Toggle status ([ ] ↔ [✓])
+- Return updated Task
+
+#### Phase 3: User Interface (Tasks 8–9)
+
+**Task 8: Build Main Menu Loop**
+- Create menu display function
+- Implement command dispatch (if/elif for each command)
+- Commands: "add", "list", "update", "delete", "complete", "help", "exit"
+- Infinite loop until user selects "exit"
+
+**Task 9: Implement CLI Prompts for Each Feature**
+- add_task CLI: Prompt for title, prompt for optional description
+- list_tasks CLI: Display formatted task list with columns (ID, Status, Title, Description)
+- update_task CLI: Prompt for task ID, prompt for new title/description
+- delete_task CLI: Prompt for task ID, confirm deletion
+- mark_complete CLI: Prompt for task ID, confirm toggle
+- All prompts with clear user-friendly messages
+
+#### Phase 4: Validation & Error Handling (Tasks 10–11)
+
+**Task 10: Comprehensive Input Validation**
+- Validate all user inputs at CLI layer
+- Handle empty inputs, invalid types, out-of-range values
+- Catch exceptions from logic functions
+- Display clear error messages to user
+- Allow user to retry without crashing
+
+**Task 11: Error Handling & User Feedback**
+- Test all error paths (invalid ID, empty title, etc.)
+- Ensure error messages match spec
+- Test recovery (can continue after error)
+- Verify all edge cases handled gracefully
+
+#### Phase 5: Polish & Documentation (Tasks 12–13)
+
+**Task 12: Code Quality & Documentation**
+- Add docstrings to all modules, classes, functions
+- Add type hints to all function signatures
+- Follow PEP 8 style guide
+- Ensure code is clean and readable
+- Add helpful comments where logic is complex
+
+**Task 13: Testing & Final Verification**
+- Test all 5 features end-to-end
+- Test all error scenarios
+- Verify output format matches spec examples
+- Test with realistic data
+- Update README with usage examples
+
+### 6. Claude Code Prompt Rules for Task Implementation
+
+When instructing Claude Code to implement a task, follow this exact format:
+
+#### Standard Task Implementation Prompt
+
+```markdown
+## Implement Task [N]: [Title]
+
+Follow the task specification below exactly. Do not add features beyond what is specified.
+
+**Task Specification**:
+
+### Task [N]: [Title]
+
+**Objective**: [From task definition]
+
+**Spec Reference**: @specs/features/[filename].md
+
+**Files to Create/Modify**:
+[List from task]
+
+**Requirements**:
+[List from task]
+
+**Success Criteria**:
+[Checklist from task]
+
+**Input/Output Examples**:
+[Examples from task]
+
+---
+
+## Implementation Instructions
+
+1. Create or modify ONLY the specified files
+2. Follow all requirements exactly as stated
+3. Implement success criteria precisely (no shortcuts)
+4. Include type hints and docstrings for all functions
+5. Do not add any features not listed in the requirements
+6. Use only standard library (no external packages)
+7. Test locally and show output
+
+## After Implementation
+
+Show:
+1. Complete code for each modified/created file
+2. Test output demonstrating all success criteria are met
+3. Any error handling or edge cases covered
+```
+
+### 7. Task Execution Workflow
+
+When implementing a task using Claude Code:
+
+#### Step 1: Understand the Task
+- Read the full task specification
+- Review the referenced spec section
+- Understand all requirements and success criteria
+- Identify dependencies and prior task results
+
+#### Step 2: Plan the Implementation
+- Outline the approach (pseudocode or brief notes)
+- Identify which functions/classes to create/modify
+- Consider error cases and validation
+
+#### Step 3: Write Code
+- Create or modify only specified files
+- Include type hints and docstrings
+- Follow clean code principles
+- Use clear variable and function names
+
+#### Step 4: Test Locally
+- Run the code (if it's a complete module, create test script)
+- Verify all success criteria are met
+- Test error scenarios
+- Show actual output matching expected behavior
+
+#### Step 5: Verify Completeness
+- Checklist: All success criteria ✓
+- All files created/modified as specified ✓
+- No features added beyond spec ✓
+- Code quality standards met (type hints, docstrings, PEP 8) ✓
+- Ready for next task ✓
+
+### 8. Task Completion Criteria
+
+A task is **COMPLETE** only when ALL of the following are true:
+
+- ✅ Code has been written or modified for all specified files
+- ✅ Code runs without errors (syntax, runtime, import errors)
+- ✅ Behavior exactly matches all acceptance criteria in spec
+- ✅ Output format matches all examples in spec
+- ✅ Input validation and error handling implemented
+- ✅ Type hints present on all function signatures
+- ✅ Docstrings present on all modules, classes, and public functions
+- ✅ Code follows PEP 8 style guidelines
+- ✅ No features added beyond specification
+- ✅ Used only standard library (no external packages)
+- ✅ Tested with realistic data from spec examples
+- ✅ All success criteria explicitly verified
+
+#### Task Completion Checklist Template
+
+```markdown
+## Task [N] Completion Checklist
+
+- [ ] All specified files created/modified
+- [ ] Code runs without errors
+- [ ] All success criteria verified
+- [ ] Output matches spec examples
+- [ ] Type hints on all functions
+- [ ] Docstrings on modules/classes/public functions
+- [ ] PEP 8 compliant
+- [ ] No features beyond spec
+- [ ] Standard library only
+- [ ] Error handling complete
+- [ ] Tested with realistic data
+- [ ] Ready for next task
+```
+
+### 9. Task Interdependencies
+
+Tasks have strict ordering based on dependencies:
+
+```
+Task 1 (Setup)
+  ↓
+Task 2 (Models)
+  ↓
+Task 3 (add_task) ──┐
+  ↓                │
+Task 4 (list_tasks)├─→ Task 8 (Menu Loop)
+  ↓                │       ↓
+Task 5 (update)    ├─→ Task 9 (CLI Prompts)
+  ↓                │       ↓
+Task 6 (delete)    ├─→ Task 10 (Validation)
+  ↓                │       ↓
+Task 7 (complete) ─┘     Task 11 (Error Handling)
+                            ↓
+                       Task 12 (Documentation)
+                            ↓
+                       Task 13 (Final Testing)
+```
+
+**Critical Rule**: Do NOT start a task until all its dependencies are complete.
+
+### 10. Task Tracking & Progress
+
+#### Task Status States
+
+- **Not Started**: Task not yet assigned
+- **In Progress**: Currently being implemented
+- **Blocked**: Cannot proceed (waiting for dependency or clarification)
+- **Completed**: All success criteria met and verified
+- **Needs Revision**: Failed acceptance criteria; requires rework
+
+#### Task Progress Log
+
+Maintain a progress log (optional but recommended):
+
+```markdown
+## Task Progress Log
+
+### Task 1: Project Structure Setup
+- Status: ✅ Completed
+- Date: 2025-12-28
+- Files: 6 created (src/, tests/, pyproject.toml, etc.)
+- Notes: All directories and files created successfully
+
+### Task 2: Define Task Model
+- Status: ✅ Completed
+- Date: 2025-12-28
+- Files: src/todo_console/models.py
+- Notes: Task class with type hints, ID auto-increment working
+
+### Task 3: Implement add_task()
+- Status: 🔄 In Progress
+- Date: 2025-12-28
+- Notes: Function signature done, validation in progress
+```
+
+### 11. Common Task Pitfalls & How to Avoid Them
+
+#### ❌ Pitfall: Misunderstanding Task Scope
+
+**Problem**: Adding extra features, refactoring code, or solving problems not mentioned in the spec
+
+**Solution**:
+- Re-read the success criteria
+- Ask: "Is this required by the spec?"
+- If no, don't do it
+- Stick strictly to the spec
+
+#### ❌ Pitfall: Skipping Error Handling
+
+**Problem**: Code works for happy path but crashes on invalid input
+
+**Solution**:
+- Review spec edge cases and error handling section
+- Test with invalid inputs explicitly
+- Verify error messages match spec
+- Include try/except blocks where appropriate
+
+#### ❌ Pitfall: Incomplete Type Hints
+
+**Problem**: Some functions missing type hints on parameters or return types
+
+**Solution**:
+- Add type hints to every function signature
+- Include return type annotation (`-> Type`)
+- Use `Optional[]` for nullable parameters
+- Import types from `typing` module
+
+#### ❌ Pitfall: Missing Docstrings
+
+**Problem**: Code lacks documentation; unclear what functions do
+
+**Solution**:
+- Add docstring to every module (top of file)
+- Add docstring to every class
+- Add docstring to every public function
+- Include purpose, parameters, return value
+
+#### ❌ Pitfall: Spec Deviation
+
+**Problem**: Implemented feature works differently than spec describes
+
+**Solution**:
+- Compare implementation output to spec examples
+- Fix code to match spec exactly
+- If spec is unclear, update spec first (don't change code to match different interpretation)
+
+#### ❌ Pitfall: Testing Incompletely
+
+**Problem**: Only test the happy path; don't verify error cases
+
+**Solution**:
+- Test every example from the spec
+- Test boundary cases (empty strings, max length, etc.)
+- Test error scenarios explicitly
+- Verify error messages match spec
+
+### 12. Task Iteration & Revision
+
+#### When a Task Fails
+
+**DO NOT** just fix code and re-submit.
+
+**Instead**:
+
+1. **Stop implementation** — Identify why it failed
+2. **Diagnose root cause** — Is it:
+   - Spec was ambiguous or missing details?
+   - Plan task was unclear or misordered?
+   - Implementation didn't match requirements?
+3. **Fix at the source**:
+   - **If spec is unclear**: Update `/specs/features/[filename].md` with clarifications
+   - **If plan is wrong**: Revise the implementation plan
+   - **If implementation deviated**: Ask Claude Code to fix code to match spec
+4. **Document the change** — Update task description or add notes
+5. **Re-execute the task** — Implement again with corrected understanding
+
+#### Task Revision Workflow
+
+```markdown
+## Task [N] — Revision History
+
+### Revision 1 (Initial)
+- Status: Failed
+- Reason: Input validation not catching empty strings
+- Fix Applied: Updated spec section 4 to clarify validation rules
+- New Status: Ready for re-implementation
+
+### Revision 2 (After Spec Update)
+- Status: ✅ Completed
+- Spec Reference Updated: Yes (@specs/features/add-task.md v1.1)
+- All Success Criteria: ✓
+```
+
+### 13. Task Templates by Feature Type
+
+#### Template: CRUD Function Task
+
+```markdown
+## Task [N]: Implement [CRUD Operation] Function
+
+**Objective**: Create the [operation] function for [entity]
+
+**Spec Reference**: @specs/features/[feature].md (section: Functional Requirements)
+
+**Files to Create/Modify**:
+- `src/todo_console/logic.py` (create or modify)
+
+**Requirements**:
+- MUST: Accept parameters: [list]
+- MUST: Validate each input according to spec
+- MUST: [Specific behavior from spec]
+- SHOULD: [Optional enhancement]
+
+**Success Criteria**:
+- [ ] Function signature matches: `def [function_name]([params]) -> [return_type]:`
+- [ ] All parameters validated
+- [ ] Behavior matches spec examples:
+  - Input: [example] → Output: [example]
+  - Input: [error case] → Exception: [error message]
+- [ ] Type hints present
+- [ ] Docstring present with purpose and parameters
+
+**Input/Output Examples** (from spec):
+- [Copy examples directly from spec]
+
+**Estimated Effort**: 30–45 minutes
+```
+
+#### Template: CLI/UI Task
+
+```markdown
+## Task [N]: Implement [Feature] CLI
+
+**Objective**: Create user interface for [feature]
+
+**Spec Reference**: @specs/features/[feature].md (section: User Stories / Examples)
+
+**Files to Create/Modify**:
+- `src/todo_console/cli.py` (create or modify)
+- `src/todo_console/main.py` (modify menu)
+
+**Requirements**:
+- MUST: Display prompt: "[text]"
+- MUST: Accept user input for: [fields]
+- MUST: Call logic function [function_name]
+- MUST: Display result in format: [format]
+- SHOULD: Clear error messages on invalid input
+
+**Success Criteria**:
+- [ ] User can enter all required inputs
+- [ ] Output format matches spec examples
+- [ ] Error cases show clear messages
+- [ ] Returns to menu after completion
+- [ ] Tested with multiple inputs from spec examples
+
+**Example Flow**:
+```
+User sees: "Enter task title: "
+User types: "Buy groceries"
+User sees: "Task added (ID: 1)"
+User returns to menu
+```
+
+**Estimated Effort**: 30–60 minutes
+```
+
+### 14. Task Documentation Requirements
+
+Every task MUST be documented with:
+
+- **Task Description** — Full task spec (using template from section 4)
+- **Acceptance Criteria** — Measurable, testable checklist
+- **Spec Reference** — Exact link to relevant spec section
+- **File Changes** — Exhaustive list of files touched
+- **Success Evidence** — Test output or screenshots
+- **Notes** — Any clarifications or gotchas
+
+### 15. Phase I Task Count Summary
+
+For Phase I (5 features + menu), expected task breakdown:
+
+- **Feature: Add Task** — 4–5 tasks (model, validation, logic, CLI, integration)
+- **Feature: List Tasks** — 3–4 tasks (formatting, logic, CLI display)
+- **Feature: Update Task** — 3–4 tasks (lookup, logic, validation, CLI)
+- **Feature: Delete Task** — 3 tasks (logic, confirmation, CLI)
+- **Feature: Mark Complete** — 3 tasks (toggle logic, status update, CLI)
+- **Main Menu & Integration** — 2–3 tasks (menu loop, dispatch, error handling)
+- **Polish & Testing** — 2 tasks (documentation, final verification)
+
+**Total**: 20–26 tasks for complete Phase I implementation
+
+### 16. Team Commitment
+
+We commit to the following practices for Phase I:
+
+- ✅ **Strict task discipline** — Every line of code traces to a task; every task traces to a spec
+- ✅ **Atomic task execution** — Complete one task before starting the next
+- ✅ **Full spec adherence** — No features added; all behavior matches spec exactly
+- ✅ **Clean code standards** — Type hints, docstrings, PEP 8, clear naming
+- ✅ **Comprehensive testing** — Every task tested against spec examples and edge cases
+- ✅ **Transparent tracking** — All task progress logged and visible
+- ✅ **Iterative refinement** — Failures trigger spec/plan updates, not code patches
+
+This ensures:
+- High-quality, spec-driven implementation
+- Clear traceability for judges
+- Minimal technical debt
+- Strong foundation for future phases
+
+---
+
+**Signed**: Phase I Development Team
+**Date**: 2025-12-28
+**Status**: Active Governance
+
+---
+
+## Revision History
+
+**Version 1.0** — 2025-12-28
+- Initial Spec-Kit Plus task guidelines for Phase I
+- Complete task template and execution workflow
+- Phase I task sequence (13 core tasks)
+- Task interdependencies and progress tracking
+- Common pitfalls and revision procedures
+
+**Last Updated**: 2025-12-28
+**Maintainer**: Phase I Development Team

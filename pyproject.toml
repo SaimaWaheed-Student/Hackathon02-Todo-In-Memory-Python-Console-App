@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evolution-of-todo"
+version = "0.1.0"
+description = "In-memory todo console application - Phase I"
+readme = "README.md"
+requires-python = ">=3.13"
+authors = [
+    {name = "Development Team", email = "dev@example.com"},
+]
+license = {text = "MIT"}
+keywords = ["todo", "console", "task-management"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business",
+]
+
+[project.urls]
+Homepage = "https://github.com/example/evolution-of-todo"
+Repository = "https://github.com/example/evolution-of-todo.git"
+Issues = "https://github.com/example/evolution-of-todo/issues"
+
+[tool.setuptools]
+packages = ["todo_console"]
+package-dir = {"" = "src"}
+
+[tool.setuptools.package-data]
+todo_console = []
+
+[project.scripts]
+todo = "main:main"
+
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 100
+target_version = "py313"
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"

@@ -1,0 +1,376 @@
+# Spec-Kit Plus Specification Guidelines
+## File: sp.specify
+## Project: Evolution of Todo
+## Phase: I – In-Memory Python Console App
+
+### 1. Purpose
+
+This document defines the mandatory format, structure, and quality standards for all specification files in the `/specs/` folder. Following these rules ensures that Claude Code can accurately interpret and implement features with minimal iteration.
+
+### 2. General Rules for All Specs
+
+- **All specifications MUST be written in Markdown (.md)**
+- **File names MUST be lowercase, kebab-case, and descriptive** (e.g., `task-crud-console.md`)
+- **Every spec MUST be traceable**: reference the phase and feature it belongs to
+- **Language MUST be clear, unambiguous, and imperative** (use "MUST", "SHOULD", "WILL")
+- **No implementation details in specs** — only WHAT, not HOW (no Python, no classes, no data structures)
+- **Specs MUST be versioned through Git history** (never overwrite; create new versions if changes needed)
+- **Specs are the source of truth** — if code and spec disagree, the spec is authoritative
+
+### 3. Required Folder Structure
+
+```
+/specs/
+├── features/              # Feature-level specifications (user-facing)
+│   ├── task-crud-console.md
+│   ├── task-completion.md
+│   └── [feature-name].md
+├── overview.md           # Optional: High-level project overview
+└── history/              # Optional: Old versions of specs (for transparency)
+    └── [feature-name]-v1.md
+```
+
+### 4. Mandatory Spec Template
+
+Every feature specification file MUST follow this exact structure:
+
+#### Header Section
+```markdown
+# Feature: [Clear Feature Name]
+
+**Phase**: [Phase I, Phase II, etc.]
+**Status**: [Draft, Approved, Implemented]
+**Created**: [YYYY-MM-DD]
+**Last Updated**: [YYYY-MM-DD]
+**Feature Branch**: `[###-feature-name]`
+```
+
+#### Objective
+```markdown
+## Objective
+
+One clear, concise sentence describing the feature goal.
+
+Example: "Allow users to create, read, update, and delete tasks in an in-memory console application."
+```
+
+#### User Stories
+```markdown
+## User Stories
+
+- **Story 1**: As a user, I want to [action] so that [benefit]
+- **Story 2**: As a user, I want to [action] so that [benefit]
+- **Story 3**: As a user, I want to [action] so that [benefit]
+
+(Align exactly with Phase I scope when applicable)
+```
+
+#### Functional Requirements
+```markdown
+## Functional Requirements
+
+### FR-001: [Capability Name]
+- MUST: [Specific, testable condition]
+- SHOULD: [Optional but expected behavior]
+- Input validation rules
+- Expected output/format
+- Error handling requirements
+
+### FR-002: [Capability Name]
+- MUST: [Specific, testable condition]
+- ...
+```
+
+#### Acceptance Criteria
+```markdown
+## Acceptance Criteria
+
+### [Action or Sub-feature Name]
+
+**Given** [Initial State]
+**When** [User Action]
+**Then** [Expected Outcome]
+
+Example:
+- **Given** the user has entered a task title
+- **When** the user selects "Add Task"
+- **Then** the task is added with a unique ID and marked incomplete
+```
+
+#### Examples
+```markdown
+## Examples
+
+### Example 1: [Scenario Description]
+
+Input: [What the user provides]
+Expected Output: [What the system shows]
+
+### Example 2: [Scenario Description]
+
+Input: [What the user provides]
+Expected Output: [What the system shows]
+
+(Include at least 3 concrete examples with real data)
+```
+
+#### Edge Cases & Error Handling
+```markdown
+## Edge Cases & Error Handling
+
+- What happens when [boundary condition]?
+- How does the system handle [error scenario]?
+- What if the user [invalid action]?
+
+Example:
+- Empty task title: System MUST reject with message "Title cannot be empty"
+- Task ID not found: System MUST show "Task not found"
+```
+
+#### Success Criteria
+```markdown
+## Success Criteria
+
+- **SC-001**: Users can perform [action] in under [time/condition]
+- **SC-002**: System handles [scenario] without errors
+- **SC-003**: All 5 Phase I features are functional
+- **SC-004**: Code includes type hints and docstrings
+- **SC-005**: User receives clear feedback for all actions
+```
+
+#### Assumptions
+```markdown
+## Assumptions
+
+- [List any assumptions made about the feature]
+- [Constraints or context that shaped the spec]
+- [Data models or structures implied by the feature]
+
+Example:
+- Tasks are stored in memory during application runtime
+- No persistence between application restarts
+- Single user (no multi-user access control)
+```
+
+#### Scope & Constraints
+```markdown
+## Scope
+
+**In Scope**:
+- [What is included in this feature]
+
+**Out of Scope**:
+- [What is explicitly excluded]
+
+**Constraints**:
+- [Technical or business constraints]
+```
+
+### 5. Language Standards
+
+#### MUST vs SHOULD vs MAY
+
+- **MUST**: Non-negotiable requirement; feature is incomplete without it
+- **SHOULD**: Expected behavior; implement unless there's a strong reason not to
+- **MAY**: Optional; nice-to-have but not required for feature completion
+
+#### Avoid These Words
+
+- "basically" — Be specific
+- "probably" — Use MUST or SHOULD with justification
+- "intuitive" — Define actual behavior instead
+- "nice" — Use SHOULD with specific requirement
+- "easy" — Specify actual effort/complexity limits
+
+### 6. Testing Requirements
+
+Every specification MUST include:
+
+- **At least 3 concrete examples** with real input/output
+- **Edge cases** that the system must handle
+- **Error scenarios** with expected user messages
+- **Acceptance scenarios** in Given/When/Then format
+
+Tests are derived directly from these examples during the implementation phase.
+
+### 7. Phase I Feature Specifications
+
+The following 5 features MUST be specified (in any order):
+
+1. **Add Task** — Create new task with title (required) and optional description
+2. **View/List Tasks** — Display all tasks with ID, status, title, description
+3. **Update Task** — Modify task title and/or description by ID
+4. **Delete Task** — Remove task by ID
+5. **Mark Complete** — Toggle task completion status
+
+### 8. Quality Checklist for Specs
+
+Before submission, every specification MUST pass:
+
+- [ ] All sections completed (remove optional sections that don't apply)
+- [ ] No implementation details (frameworks, languages, data structures)
+- [ ] No [NEEDS CLARIFICATION] markers remain
+- [ ] All requirements are testable and unambiguous
+- [ ] Success criteria are measurable and technology-agnostic
+- [ ] At least 3 concrete examples with real data
+- [ ] Edge cases identified
+- [ ] Error handling defined
+- [ ] Language is clear and imperative (MUST/SHOULD/MAY)
+- [ ] Scope boundaries are explicit (in/out of scope)
+- [ ] Assumptions documented
+
+### 9. Specification Lifecycle
+
+#### Draft Stage
+- Spec created and filled with initial content
+- May contain [NEEDS CLARIFICATION] markers
+- Not yet approved for planning
+
+#### Clarification Stage (Optional)
+- Use `/sp.clarify` command to identify gaps
+- Resolve clarifications with user input
+- Update spec based on feedback
+
+#### Approved Stage
+- All sections complete
+- No [NEEDS CLARIFICATION] markers
+- Ready for planning phase (`/sp.plan`)
+
+#### Implemented Stage
+- Feature code generated and tested
+- Spec used as reference during implementation
+- Marked as implemented after completion
+
+### 10. Common Mistakes to Avoid
+
+❌ **DON'T**:
+- Include code snippets or pseudocode
+- Specify database schema or file formats
+- Mention libraries, frameworks, or languages
+- Use vague language ("should", "maybe", "hopefully")
+- Leave empty sections or "TBD"
+- Write long paragraphs; use bullets and tables
+- Forget examples with actual data
+- Assume implementation knowledge
+
+✅ **DO**:
+- Use MUST/SHOULD/MAY with intent
+- Include multiple perspectives (user, admin, etc.)
+- Write for non-technical stakeholders
+- Keep sentences short and clear
+- Use tables for comparison
+- Include concrete examples
+- Define all terms
+- Review for ambiguity ("could this be misunderstood?")
+
+### 11. Example Spec File
+
+```markdown
+# Feature: Add Task
+
+**Phase**: Phase I
+**Status**: Draft
+**Created**: 2025-12-28
+**Feature Branch**: `1-add-task`
+
+## Objective
+
+Allow users to create new tasks in the console with a required title and optional description.
+
+## User Stories
+
+- As a user, I want to create a new task so that I can track what I need to do
+- As a user, I want to optionally add a description so that I can provide more details
+
+## Functional Requirements
+
+### FR-001: Create Task with Title
+- MUST accept a task title (string, max 200 characters)
+- MUST assign a unique task ID (integer, auto-incremented)
+- MUST set initial status to incomplete ([  ])
+- MUST store the task in memory
+
+### FR-002: Optional Description
+- SHOULD accept an optional description (string, max 1000 characters)
+- SHOULD display description when listing tasks
+- MAY allow empty description (defaults to "")
+
+### FR-003: Input Validation
+- MUST reject empty titles with message: "Error: Title cannot be empty"
+- MUST reject titles exceeding 200 characters with message: "Error: Title too long (max 200 characters)"
+- MUST reject invalid IDs with clear error message
+
+## Acceptance Criteria
+
+### Adding a Task
+
+**Given** the user is at the main menu
+**When** the user selects "Add Task"
+**Then** the system prompts for a title
+
+**Given** the user has entered a title
+**When** the user confirms
+**Then** the system assigns an ID and shows "Task added (ID: 1)"
+
+## Examples
+
+### Example 1: Simple Task
+
+Input: Title = "Buy groceries"
+Output: Task created with ID 1, status [  ], no description
+
+### Example 2: Task with Description
+
+Input: Title = "Complete project report", Description = "Include budget and timeline"
+Output: Task created with ID 2, status [  ], with description
+
+### Example 3: Empty Title (Error)
+
+Input: Title = ""
+Output: Error message "Title cannot be empty"
+
+## Edge Cases & Error Handling
+
+- Empty title: Reject with "Title cannot be empty"
+- Very long title (>200 characters): Reject with "Title too long (max 200 characters)"
+- Duplicate titles: Allow (tasks can have same title)
+- Special characters in title: Allow and preserve exactly
+- Whitespace-only title: Treat as empty, reject
+
+## Success Criteria
+
+- SC-001: Users can add a task in under 5 seconds
+- SC-002: System validates all inputs and shows clear error messages
+- SC-003: Tasks are stored with unique IDs and initial incomplete status
+- SC-004: Description is optional and preserved exactly as entered
+
+## Assumptions
+
+- Single user (no multi-user access control)
+- In-memory storage (no persistence between restarts)
+- Tasks use simple auto-incrementing integer IDs
+
+## Scope
+
+**In Scope**:
+- Create new tasks with title and optional description
+- Validate user input
+
+**Out of Scope**:
+- Persist tasks to disk
+- Edit existing tasks (covered by Update Task feature)
+- Assign due dates or categories
+```
+
+---
+
+## Revision History
+
+**Version 1.0** — 2025-12-28
+Initial Spec-Kit Plus specification guidelines for Phase I
+
+---
+
+**Last Updated**: 2025-12-28
+**Status**: Active
+**Maintainer**: Phase I Development Team
